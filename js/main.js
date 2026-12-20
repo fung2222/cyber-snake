@@ -13,11 +13,11 @@ import { SnakeView, FoodView, ObstacleView, cellToWorld } from './entities.js';
 import { Particles, Shockwaves, CyberShader, suckIn, turnTrail, BoostTrail, FoodHint, ComboAura } from './effects.js';
 import { SnakeGame } from './game.js';
 import { aiChoose } from './ai.js';
-import { themeFor, targetFor, AUTHORED_LEVELS, MILESTONE_EVERY, milestoneBonus } from './levels.js';
+import { themeFor, targetFor, AUTHORED_LEVELS, MILESTONE_EVERY, milestoneBonus } from './levels.js?v=0.3.22';
 import { i18n, t as tr } from '../vendor/cyber-kit/core/i18n.js';
 import { CyberUI } from '../vendor/cyber-kit/ui/ui.js';
 import { readHub, returnToHub, shouldShowArcadeMenu } from '../vendor/cyber-kit/platform/hub.js?v=0.3.19';
-import './strings.js';
+import './strings.js?v=0.3.22';
 import { AudioEngine } from './audio.js?v=0.3.18';
 import { UI } from './ui.js';
 import { setupInput } from './input.js';
@@ -125,6 +125,27 @@ let hi = parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0;
 const BEST_LEVEL_KEY = 'cyberSnake.bestLevel';
 let bestLevel = parseInt(localStorage.getItem(BEST_LEVEL_KEY) || '0', 10) || 0;
 function saveBestLevel(l) { if (DEMO || l <= bestLevel) return; bestLevel = l; try { localStorage.setItem(BEST_LEVEL_KEY, String(l)); } catch {} }
+
+// First-run coach (v0.3.22): on the very first play the snake waits for the first steering input,
+// so a new player is never dead 2.3 s after pressing START. Cleared after the first direction / boost.
+const COACH_KEY = 'cyberSnake.coach';
+const coachEl = document.getElementById('coach');
+let coach = false;
+function coachStart() {
+  if (!coachEl) return;
+  coach = true;
+  coachEl.classList.remove('hidden', 'out');
+  requestAnimationFrame(() => coachEl.classList.add('on'));
+}
+function coachEnd(mark = true) {
+  if (!coach) return;
+  coach = false;
+  if (mark) { try { localStorage.setItem(COACH_KEY, '1'); } catch (e) { /* ignore */ } }
+  if (coachEl) {
+    coachEl.classList.add('out');
+    setTimeout(() => { coachEl.classList.add('hidden'); coachEl.classList.remove('on', 'out'); }, 320);
+  }
+}
 function refreshStartRecords() { ui.el.startHi.textContent = hi.toLocaleString('en-US'); document.getElementById('start-level').textContent = bestLevel || '—'; }
 let camMode = params.get('cam') === 'top' ? 'top' : 'follow';
 const fx = { trauma: 0, aberr: 0, glitch: 0, flash: 0, fovKick: 0, slowmo: 0, danger: 0 };
@@ -251,6 +272,7 @@ function beginGame() {
   state = 'playing';
   ui.show(null); ui.hud(true);
   ui.el.demo.classList.toggle('hidden', !DEMO);
+  if (!DEMO && !localStorage.getItem(COACH_KEY)) coachStart(); else if (coach) coachEnd(true);
   audio.stopMusic(0.1);
   setTimeout(() => { if (state === 'playing') audio.startMusic(); }, 120);
 }
@@ -292,6 +314,7 @@ function pauseToggle() {
 
 function toMenu() {
   audio.click(); audio.stopMusic();
+  coachEnd(false);
   newGame(1, true);
   state = 'attract';
   ui.show('start'); ui.hud(false);
@@ -316,11 +339,13 @@ setupInput({
     }
   },
   dir(d) {
+    if (state === 'playing' && coach) { coachEnd(); if (!autopilot) game.queueDir(d); return; }
     if (state === 'playing' && !autopilot) game.queueDir(d);
     else if (state === 'attract' && (d === 'up')) { /* ignore */ }
   },
   boostingAllowed() { return state === 'playing' && !autopilot; },
   boost(on) {
+    if (on && coach) coachEnd();
     if (state === 'playing' && !autopilot) game.setBoost(!!on);
     else if (!on) game.setBoost(false);
   },
@@ -338,7 +363,7 @@ setupInput({
 // on-screen boost (mobile + desktop hold)
 { const bb = document.getElementById('btn-boost');
   if (bb) {
-    const set = (on) => { if (state === 'playing' && !autopilot) game.setBoost(on); else if (!on) game.setBoost(false); };
+    const set = (on) => { if (on && coach) coachEnd(); if (state === 'playing' && !autopilot) game.setBoost(on); else if (!on) game.setBoost(false); };
     bb.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
       try { if (e.pointerId != null) bb.setPointerCapture(e.pointerId); } catch (_) { /* synthetic / touch quirks */ }
@@ -483,7 +508,7 @@ function frame(now) {
   const dt = rdt * ts;
   time += rdt;
 
-  if (state === 'playing' || state === 'attract') game.update(dt);
+  if ((state === 'playing' && !coach) || state === 'attract') game.update(dt);
 
   if (state === 'dying' || state === 'attract-dying') {
     dyingT += rdt;
@@ -593,6 +618,7 @@ window.__snake = {
   get state() { return state; }, get score() { return game.score; }, get level() { return game.level; },
   get length() { return game.snake.length; }, get fps() { return fps; }, get pixelRatio() { return pixelRatio; },
   get theme() { return themeFor(game.level); },
+  get coach() { return coach; },
   game, start: startGame, pause: pauseToggle,
   setAutopilot(b) { autopilot = b; },
   levelTo(n) { game.level = n - 1; game.levelUp(); },

@@ -50,8 +50,9 @@ export const THEMES = [
 export function themeFor(level) { return THEMES[(level - 1) % THEMES.length]; }
 
 export function speedFor(level) {
-  // tick interval in seconds
-  return Math.max(0.062, 0.155 - (level - 1) * 0.0125);
+  // tick interval in seconds — level 1 eases in (0.17 s); from level 2 the original curve resumes (0.155 s at L2)
+  if (level <= 1) return 0.17;
+  return Math.max(0.062, 0.155 - (level - 2) * 0.0125);
 }
 // Endless: levels never end. Authored layouts stop at level 6; after that layouts are procedural (seeded per level),
 // the speed curve is capped (0.062 s/tick from level 9), targets cap at 10 and obstacle count caps at 10, so it stays playable.

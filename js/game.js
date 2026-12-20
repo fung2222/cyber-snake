@@ -1,5 +1,5 @@
 // Pure grid-based Snake logic (no rendering).
-import { GRID, speedFor, targetFor, pointsFor, layoutFor } from './levels.js';
+import { GRID, speedFor, targetFor, pointsFor, layoutFor } from './levels.js?v=0.3.22';
 
 export const DIRS = {
   up: { x: 0, z: -1 }, down: { x: 0, z: 1 }, left: { x: -1, z: 0 }, right: { x: 1, z: 0 },

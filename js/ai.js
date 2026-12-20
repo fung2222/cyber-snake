@@ -1,5 +1,5 @@
 // Simple autopilot for demo / attract mode: BFS to food + flood-fill safety.
-import { GRID } from './levels.js';
+import { GRID } from './levels.js?v=0.3.22';
 import { DIRS } from './game.js';
 
 const NAMES = ['up', 'down', 'left', 'right'];

@@ -26,6 +26,9 @@ i18n.add({
   hintTip: ['食物方向提示 (H)', 'Food hint (H)'],
   hintOn: ['提示：開', 'HINT: ON'],
   hintOff: ['提示：關', 'HINT: OFF'],
+  coachSwipe: ['滑動轉向', 'SWIPE TO STEER'],
+  coachKeys: ['<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 轉向', '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> TO STEER'],
+  coachBoost: ['撳住「衝刺」加速', 'HOLD BOOST TO SPRINT'],
   comboText: ['連擊 ×{n}', 'COMBO ×{n}'],
   specialEat: ['特殊核心', 'SPECIAL CORE'],
 

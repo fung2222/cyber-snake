@@ -1,7 +1,7 @@
 // Environment: sky, wet reflective grid floor, arena rails, neon skyline, signs, rain, dust, traffic.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { GRID } from './levels.js';
+import { GRID } from './levels.js?v=0.3.22';
 import { cameraEnvelope, SHAKE } from './camrig.js';
 
 export const HALF = GRID / 2;

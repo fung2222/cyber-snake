@@ -397,7 +397,7 @@ html[data-lang="en"] .neon-btn span { letter-spacing: 3px; }
   max-width: min(520px, 100%);
 }
 .menu-meta .controls,
-.menu-meta .controls-hint {
+.menu-meta .snake-hint {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -431,7 +431,7 @@ html[data-lang="en"] .neon-btn span { letter-spacing: 3px; }
   .menu-cta .btn-row .neon-btn { min-width: 0; flex: 1; }
 }
 @media (max-height: 560px) and (min-width: 761px) {
-  .menu-meta .controls, .menu-meta .controls-hint { display: none; }
+  .menu-meta .controls, .menu-meta .snake-hint { display: none; }
 }
 
 /* v0.3.7 start-screen dismiss — last in file so nothing re-flexes a .hidden screen */
@@ -534,3 +534,44 @@ html[data-lang="en"] .neon-btn span { letter-spacing: 3px; }
   .menu-howto { font-size: 10px; letter-spacing: 1px; }
   .ck-howto-body { font-size: 12px; }
 }
+
+/* ---------- v0.3.22: first-run coach + start-screen control hint ---------- */
+.menu-meta .snake-hint {
+  font-family: var(--font-zh);
+  font-size: 12px;
+  letter-spacing: 2px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--c1) 78%, white);
+  opacity: .92;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--c1) 40%, transparent);
+}
+.menu-meta .snake-hint .sn-keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .menu-meta .snake-hint .sn-touch { display: none; }
+  .menu-meta .snake-hint .sn-keys { display: block; }
+}
+
+/* first-run coach overlay: the snake waits for the first steering input */
+.coach { position: fixed; inset: 0; z-index: 9; display: grid; justify-items: center; align-items: start; padding-top: 15vh; pointer-events: none; transition: opacity .3s ease; }
+.coach-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 26px 14px;
+  background: linear-gradient(160deg, rgba(14,6,40,.88), rgba(6,2,20,.80));
+  border: 1px solid color-mix(in srgb, var(--c1) 55%, transparent);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--c1) 28%, transparent), inset 0 0 30px color-mix(in srgb, var(--c2) 12%, transparent);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.coach-arrows { position: relative; width: 78px; height: 78px; margin-bottom: 4px; }
+.ca { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 8px solid transparent; animation: caPulse 1.4s ease-in-out infinite; }
+.ca-up { border-bottom-color: var(--c1); transform: translate(-50%, -50%) translateY(-27px); }
+.ca-down { border-top-color: var(--c1); transform: translate(-50%, -50%) translateY(27px); }
+.ca-left { border-right-color: var(--c1); transform: translate(-50%, -50%) translateX(-27px); }
+.ca-right { border-left-color: var(--c1); transform: translate(-50%, -50%) translateX(27px); }
+.ca-core { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--c2); box-shadow: 0 0 16px var(--c2); }
+@keyframes caPulse { 50% { opacity: .3; } }
+.coach-main { font-family: var(--font-zh); font-size: 22px; font-weight: 700; letter-spacing: 5px; color: #fff;
+  text-shadow: 0 0 8px var(--c1), 0 0 22px var(--c2); }
+.coach-keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .coach-touch { display: none; }
+  .coach-keys { display: block; }
+}
+.coach-sub { font-family: var(--font-zh); font-size: 13px; letter-spacing: 2px; color: color-mix(in srgb, var(--c1) 80%, white); opacity: .9; }
+.coach.out { opacity: 0; }
